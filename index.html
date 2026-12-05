@@ -563,7 +563,8 @@
 .subj-suhaib:hover { background:#ccfbf1; }
 .subj-suhaib-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .subj-suhaib-title { font-weight:800; color:#0f766e; font-size:14px; }
-.subj-suhaib-count { background:#0d9488; color:#fff; border-radius:999px; padding:2px 10px; font-size:12px; font-weight:700; }
+.subj-suhaib-count { background:#0d9488; color:#fff; border-radius:999px; padding:5px 12px; font-size:12px; font-weight:800; white-space:nowrap; box-shadow:0 6px 14px -10px rgba(13,148,136,.9); }
+.subj-suhaib:hover .subj-suhaib-count { background:#0f766e; }
 .subj-suhaib-note { color:#0f766e; opacity:.85; font-size:12px; margin-top:4px; }
 
 .home-section-title { grid-column: 1 / -1; direction: rtl; margin: 10px 2px 0; font-weight: 900; font-size: 1.02rem; color: var(--text); display: flex; align-items: center; gap: 8px; }
@@ -1473,10 +1474,10 @@ function subjectCardHtml(b, i) {
   if (qn) chips.push(chip('📝 امتحانات', qn, 'openBank(' + q(b.bank) + ')'));
   const suhaibN = DOCS.filter(function (d) { return d.owner === 'عمل زميلنا صهيب' && d.subject === b.subject; }).length;
   const suhaibBlock = suhaibN
-    ? '<div class="subj-suhaib" onclick="event.stopPropagation();openDocs(' + q('suhaib') + ',' + q(b.subject) + ')">'
+    ? '<div class="subj-suhaib" role="button" tabindex="0" onclick="event.stopPropagation();openDocs(' + q('suhaib') + ',' + q(b.subject) + ')">'
       + '<div class="subj-suhaib-head"><span class="subj-suhaib-title">🤝 عمل زميلنا صهيب</span>'
-      + '<span class="subj-suhaib-count">' + suhaibN + ' ملف</span></div>'
-      + '<div class="subj-suhaib-note">ملفات زميلنا صهيب في المادة دي، لوحدها — مش من ملفاتك.</div>'
+      + '<span class="subj-suhaib-count">' + suhaibN + ' ملف — اضغط هنا ‹</span></div>'
+      + '<div class="subj-suhaib-note">ملفات لوحدها في المادة دي، مش من ملفات صاحب الموقع — اضغط عشان تفتحها.</div>'
       + '</div>'
     : '';
   return '<div class="subj-card" style="border-top-color:' + accent + '">'

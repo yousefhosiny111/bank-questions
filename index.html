@@ -1600,7 +1600,7 @@ function openDocs(sec, subject) {
   if (t) t.textContent = (subj ? subj + ' — ' : '') + (SECTION_TITLES[section] || SECTION_TITLES.examples);
   const sub = document.getElementById('docsSub');
   if (sub) sub.textContent = section === 'suhaib'
-    ? 'ملفات من زميلنا صهيب — منشورة زي ما هو عملها، من غير أي تعديل في محتواها. في الملفات اللي فيها أسئلة، نموذج الإجابة اتنقل لآخر الملف عشان تحل الأول.'
+    ? 'ملفات زميلنا صهيب — الملفات دي من عمله. التعديل الوحيد اللي عملناه: في الملفات اللي فيها أسئلة، نموذج الإجابة بقى في آخر الملف عشان تحل الأول. غير كده مفيش أي حاجة اتلمست في محتواها.'
     : 'اختار الملف، وهيتحمّل على جهازك وقت الفتح بس — كل ملف لوحده.';
   const b = document.getElementById('docsBadge');
   if (b) b.textContent = SECTION_BADGES[section] || SECTION_BADGES.examples;
@@ -1634,7 +1634,7 @@ function suhaibHomeHtml() {
   const n = DOCS.filter(function (d) { return d.section === 'suhaib'; }).length;
   if (!n) return '';
   return '<div class="home-section-title">🤝 عمل زميلنا صهيب</div>'
-    + '<div class="home-note">ملفات من زميلنا صهيب — منشورة زي ما هو عملها، من غير أي تعديل في محتواها. في الملفات اللي فيها أسئلة، نموذج الإجابة اتنقل لآخر الملف عشان تحل الأول.</div>'
+    + '<div class="home-note">ملفات زميلنا صهيب — الملفات دي من عمله. التعديل الوحيد اللي عملناه: في الملفات اللي فيها أسئلة، نموذج الإجابة بقى في آخر الملف عشان تحل الأول. غير كده مفيش أي حاجة اتلمست في محتواها.</div>'
     + '<div class="home-card" style="border-top-color:#0d9488" onclick="openDocs(\'suhaib\')">'
     + '<div class="home-card-head"><div class="home-card-icon" style="color:#0d9488;background:#ccfbf1">🤝</div>'
     + '<h2 class="home-card-title">عمل زميلنا صهيب</h2></div>'

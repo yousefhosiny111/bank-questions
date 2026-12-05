@@ -1569,11 +1569,11 @@ function buildHome() {
   document.getElementById('homeStatSubjects').textContent = SUBJECT_ORDER.length;
   document.getElementById('homeStatQuestions').textContent = total;
   /* كل مادة لوحدها: ملخصاتها وأمثلتها وسكاشنها وإجاباتها وملاحظاتها وامتحاناتها */
-  const head = '<div class="home-section-title">📘 المواد — كل مادة في بلوك لوحدها</div>'
+  const head = '<div class="home-section-title">📚 المواد — كل مادة في بلوك لوحدها</div>'
     + '<div class="home-note">اضغط على أي زر جوه المادة عشان تفتح ملفاتها أو امتحاناتها.</div>';
   const blocks = SUBJECT_BLOCKS.map(subjectCardHtml).join('');
   /* تصفح بالقسم كله (لو عايز كل السكاشن مع بعض) */
-  const bySection = '<div class="home-section-title">📂 أو تصفح بالقسم</div>'
+  const bySection = '<div class="home-section-title">🗂️ أو تصفح بالقسم</div>'
     + '<div class="home-note">كل الملفات مجمّعة حسب نوعها بدل المادة.</div>'
     + docsCardHtml('summaries') + docsCardHtml('examples') + docsCardHtml('sections') + docsCardHtml('notes');
   list.innerHTML = head + blocks + bySection;

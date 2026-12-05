@@ -683,7 +683,7 @@
   <div class="home-hero">
     <span class="home-badge" id="docsBadge">📄 من كتب المنهج</span>
     <h1 class="home-title" id="docsTitle">أمثلة الكتاب المحلولة</h1>
-    <p class="home-sub">اختار الملف، وهيتحمّل على جهازك وقت الفتح بس — كل ملف لوحده.</p>
+    <p class="home-sub" id="docsSub">اختار الملف، وهيتحمّل على جهازك وقت الفتح بس — كل ملف لوحده.</p>
   </div>
   <div class="docs-list" id="docsList"></div>
 </div>
@@ -1543,6 +1543,10 @@ function openDocs(sec, subject) {
   }
   const t = document.getElementById('docsTitle');
   if (t) t.textContent = (subj ? subj + ' — ' : '') + (SECTION_TITLES[section] || SECTION_TITLES.examples);
+  const sub = document.getElementById('docsSub');
+  if (sub) sub.textContent = section === 'suhaib'
+    ? 'ملفات من زميلنا صهيب — منشورة زي ما هي بالحرف، من غير أي تعديل. كل ملف مكتوب عليه المادة بتاعته.'
+    : 'اختار الملف، وهيتحمّل على جهازك وقت الفتح بس — كل ملف لوحده.';
   const b = document.getElementById('docsBadge');
   if (b) b.textContent = SECTION_BADGES[section] || SECTION_BADGES.examples;
   document.getElementById('homeScreen').style.display = 'none';

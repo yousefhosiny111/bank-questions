@@ -549,6 +549,7 @@
   }
 
 
+.home-section-title { grid-column: 1 / -1; direction: rtl; margin: 10px 2px 0; font-weight: 900; font-size: 1.02rem; color: var(--text); display: flex; align-items: center; gap: 8px; }
 .docs-list { direction: rtl; max-width: 900px; margin: 16px auto 24px; padding: 0 14px; display: grid; gap: 10px; }
 .doc-row { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; cursor: pointer; box-shadow: 0 12px 26px -24px rgba(15,23,42,.7); }
 .doc-icon { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; background: #fef3c7; color: #b45309; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; }
@@ -1371,7 +1372,7 @@ function docsCardHtml(section) {
   const isSum = section === 'summaries';
   const accent = isSum ? '#4338ca' : '#b45309';
   const soft = isSum ? '#e0e7ff' : '#fef3c7';
-  const title = isSum ? 'ملخصات شاملة للمواد' : 'أمثلة الكتاب المحلولة';
+  const title = isSum ? 'كل الملخصات' : 'كل الأمثلة';
   const icon = isSum ? '📚' : '📄';
   const n = DOCS.filter(function (d) { return (d.section || 'examples') === section; }).length;
   return '<div class="home-card" style="border-top-color:' + accent + '" onclick="openDocs(\'' + section + '\')">'
@@ -1430,7 +1431,7 @@ function buildHome() {
   const total = SUBJECT_ORDER.reduce(function (sum, id) { return sum + bankMeta(id).count; }, 0);
   document.getElementById('homeStatSubjects').textContent = SUBJECT_ORDER.length;
   document.getElementById('homeStatQuestions').textContent = total;
-  list.innerHTML = SUBJECT_ORDER.map(function (id, i) {
+  list.innerHTML = '<div class="home-section-title">📝 امتحانات تفاعلية</div>' + SUBJECT_ORDER.map(function (id, i) {
     const m = bankMeta(id);
     const accent = HOME_ACCENTS[i % HOME_ACCENTS.length];
     return '<div class="home-card" style="border-top-color:' + accent + '" onclick="openBank(\'' + id + '\')">'
@@ -1442,8 +1443,14 @@ function buildHome() {
       + '<button class="home-card-btn" type="button" style="background:' + accent + '" onclick="event.stopPropagation();openBank(\'' + id + '\')">افتح البنك</button>'
       + '</div>';
   }).join('');
-  if (DOCS.length) { list.insertAdjacentHTML('beforeend', docsCardHtml('examples')); }
-  if (DOCS.filter(function (d) { return d.section === 'summaries'; }).length) { list.insertAdjacentHTML('beforeend', docsCardHtml('summaries')); }
+  if (DOCS.filter(function (d) { return (d.section || 'examples') === 'examples'; }).length) {
+    list.insertAdjacentHTML('beforeend', '<div class="home-section-title">📄 أمثلة الكتاب المحلولة</div>');
+    list.insertAdjacentHTML('beforeend', docsCardHtml('examples'));
+  }
+  if (DOCS.filter(function (d) { return d.section === 'summaries'; }).length) {
+    list.insertAdjacentHTML('beforeend', '<div class="home-section-title">📚 ملخصات شاملة للمواد</div>');
+    list.insertAdjacentHTML('beforeend', docsCardHtml('summaries'));
+  }
 }
 
 async function openBank(id) {

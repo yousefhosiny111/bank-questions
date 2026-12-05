@@ -549,6 +549,16 @@
   }
 
 
+@media (max-width: 640px) {
+  .doc-row { flex-wrap: wrap; row-gap: 10px; align-items: flex-start; }
+  .doc-main { flex: 1 1 calc(100% - 56px); }
+  .doc-main b { font-size: .92rem; line-height: 1.5; }
+  .doc-main span { line-height: 1.5; }
+  .doc-owner { order: 3; }
+  .doc-ans { order: 4; margin-left: 0; }
+  .doc-open { order: 5; margin-inline-start: auto; }
+}
+
 .subj-suhaib { margin-top:10px; border:1.5px solid #99f6e4; border-radius:12px; background:#f0fdfa; padding:10px 12px; cursor:pointer; }
 .subj-suhaib:hover { background:#ccfbf1; }
 .subj-suhaib-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -1510,14 +1520,14 @@ function docsCardHtml(section) {
 
 function ownerPillHtml(d) {
   return d.owner
-    ? '<div style="background:#ccfbf1;color:#0d9488;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;white-space:nowrap">🤝 ' + d.owner + '</div>'
+    ? '<div class="doc-owner" style="background:#ccfbf1;color:#0d9488;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;white-space:nowrap">🤝 ' + d.owner + '</div>'
     : '';
 }
 
 function docRowHtml(d) {
   return '<div class="doc-row" onclick="openDoc(\'' + d.id + '\')">'
     + '<div class="doc-icon">📄</div>'
-    + '<div class="doc-main"><b>' + d.title + '</b><span>' + (d.owner ? d.owner + ' • ' : '') + d.subject + ' • ' + d.pages + ' صفحة</span></div>'
+    + '<div class="doc-main"><b>' + d.title + '</b><span>' + (d.owner ? d.owner + ' • ' : '') + d.subject + (d.owner && d.kind ? ' • ' + d.kind : '') + ' • ' + d.pages + ' صفحة</span></div>'
     + ownerPillHtml(d)
     + (d.answers ? '<div class="doc-ans" onclick="event.stopPropagation();openAnswers(\'' + d.id + '\')">الإجابات</div>' : '')
     + '<div class="doc-open">افتح</div>'
@@ -1600,7 +1610,7 @@ function openDocs(sec, subject) {
   if (t) t.textContent = (subj ? subj + ' — ' : '') + (SECTION_TITLES[section] || SECTION_TITLES.examples);
   const sub = document.getElementById('docsSub');
   if (sub) sub.textContent = section === 'suhaib'
-    ? 'ملفات زميلنا صهيب — الملفات دي من عمله. التعديل الوحيد اللي عملناه: في الملفات اللي فيها أسئلة، نموذج الإجابة بقى في آخر الملف عشان تحل الأول. غير كده مفيش أي حاجة اتلمست في محتواها.'
+    ? 'شكرًا يا صهيب 🤍 — الملفات دي كلها من مجهودك، وكتير من زمايلنا هيفهموا منها. جزاك الله خيرًا وجعله في ميزان حسناتك.'
     : 'اختار الملف، وهيتحمّل على جهازك وقت الفتح بس — كل ملف لوحده.';
   const b = document.getElementById('docsBadge');
   if (b) b.textContent = SECTION_BADGES[section] || SECTION_BADGES.examples;
@@ -1634,7 +1644,7 @@ function suhaibHomeHtml() {
   const n = DOCS.filter(function (d) { return d.section === 'suhaib'; }).length;
   if (!n) return '';
   return '<div class="home-section-title">🤝 عمل زميلنا صهيب</div>'
-    + '<div class="home-note">ملفات زميلنا صهيب — الملفات دي من عمله. التعديل الوحيد اللي عملناه: في الملفات اللي فيها أسئلة، نموذج الإجابة بقى في آخر الملف عشان تحل الأول. غير كده مفيش أي حاجة اتلمست في محتواها.</div>'
+    + '<div class="home-note">شكرًا يا صهيب 🤍 — الملفات دي كلها من مجهودك، وكتير من زمايلنا هيفهموا منها. جزاك الله خيرًا وجعله في ميزان حسناتك.</div>'
     + '<div class="home-card" style="border-top-color:#0d9488" onclick="openDocs(\'suhaib\')">'
     + '<div class="home-card-head"><div class="home-card-icon" style="color:#0d9488;background:#ccfbf1">🤝</div>'
     + '<h2 class="home-card-title">عمل زميلنا صهيب</h2></div>'

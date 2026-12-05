@@ -551,6 +551,19 @@
 
 .home-section-title { grid-column: 1 / -1; direction: rtl; margin: 10px 2px 0; font-weight: 900; font-size: 1.02rem; color: var(--text); display: flex; align-items: center; gap: 8px; }
 .docs-list { direction: rtl; max-width: 900px; margin: 16px auto 24px; padding: 0 14px; display: grid; gap: 10px; }
+.doc-group-title {
+  direction: rtl;
+  margin: 18px 0 4px;
+  padding: 0 4px;
+  font-size: .95rem;
+  font-weight: 900;
+  color: #0b2550;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.doc-group-title span { font-size: .78rem; font-weight: 800; color: #0f766e; background: #ccfbf1; border-radius: 999px; padding: 4px 10px; }
 .doc-row { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; cursor: pointer; box-shadow: 0 12px 26px -24px rgba(15,23,42,.7); }
 .doc-icon { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; background: #fef3c7; color: #b45309; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; }
 .doc-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -652,7 +665,7 @@
      ============================================================ -->
 <div id="docsScreen" style="display:none">
   <div class="home-hero">
-    <span class="home-badge">📄 من كتب المنهج</span>
+    <span class="home-badge" id="docsBadge">📄 من كتب المنهج</span>
     <h1 class="home-title" id="docsTitle">أمثلة الكتاب المحلولة</h1>
     <p class="home-sub">اختار الملف، وهيتحمّل على جهازك وقت الفتح بس — كل ملف لوحده.</p>
   </div>
@@ -800,7 +813,7 @@ const SUBJECT_ORDER = ["micro","law","ob","acc1","mgmt","comp","busmath"];
 /* الامتحان الكامل مع الحل وورقة الكلية لكل مادة (نفس اللي في الموقع) */
 const EXAMS = {};
 const BANK_META = {"micro":{"name":"أصول الاقتصاد الجزئي","count":350},"law":{"name":"مدخل القانون","count":500},"ob":{"name":"السلوك التنظيمي","count":345},"acc1":{"name":"أصول المحاسبة المالية (1)","count":550},"mgmt":{"name":"أصول الإدارة","count":350},"comp":{"name":"دراسات إدارية واقتصادية باستخدام الحاسب الآلي","count":700},"busmath":{"name":"رياضيات الأعمال","count":396}};
-const DOCS = [{"id":"micro-markets","section":"examples","title":"بنك أسئلة الاقتصاد: المنافسة التامة والاحتكار وتنظيم الدولة","subject":"أصول الاقتصاد الجزئي","pages":10,"url":"docs/micro-markets.pdf"},{"id":"micro-graphs","section":"examples","title":"مبادئ الاقتصاد الجزئي: الرسومات والمسائل محلولة بالشرح","subject":"أصول الاقتصاد الجزئي","pages":25,"url":"docs/micro-graphs.pdf"},{"id":"busmath","section":"examples","title":"أمثلة وتطبيقات رياضيات الأعمال محلولة","subject":"رياضيات الأعمال","pages":49,"url":"docs/busmath.pdf"},{"id":"acc1","section":"examples","title":"أمثلة وتطبيقات محلولة: أصول المحاسبة المالية (الجزء الأول)","subject":"أصول المحاسبة المالية (1)","pages":59,"url":"docs/acc1.pdf"},{"id":"comp-part1","section":"examples","title":"أمثلة وتطبيقات محلولة: كتاب الحاسب الآلي (الجزء الأول)","subject":"دراسات إدارية واقتصادية بالحاسب","pages":8,"url":"docs/comp-part1.pdf"},{"id":"comp-part2","section":"examples","title":"أمثلة وتطبيقات محلولة: كتاب الحاسب الآلي (الجزء الثاني — د. أمل جاد)","subject":"دراسات إدارية واقتصادية بالحاسب","pages":19,"url":"docs/comp-part2.pdf"},{"id":"sum-micro","section":"summaries","title":"المراجعة النهائية في الاقتصاد الجزئي — شاملة السكاشن والحلول والرسومات","subject":"أصول الاقتصاد الجزئي","pages":44,"url":"docs/sum-micro.pdf"},{"id":"sum-acc1","section":"summaries","title":"المراجعة النهائية في أصول المحاسبة المالية — شاملة السكاشن","subject":"أصول المحاسبة المالية (1)","pages":32,"url":"docs/sum-acc1.pdf"},{"id":"sum-law","section":"summaries","title":"المراجعة النهائية في مدخل العلوم القانونية","subject":"مدخل القانون","pages":34,"url":"docs/sum-law.pdf"},{"id":"sum-busmath","section":"summaries","title":"المراجعة النهائية الشاملة في رياضيات الأعمال","subject":"رياضيات الأعمال","pages":37,"url":"docs/sum-busmath.pdf"},{"id":"sum-ob","section":"summaries","title":"المراجعة النهائية في السلوك التنظيمي — شاملة السكاشن وبنوك الأسئلة","subject":"السلوك التنظيمي","pages":39,"url":"docs/sum-ob.pdf"},{"id":"sum-mgmt","section":"summaries","title":"المراجعة النهائية في أصول الإدارة (الاتجاهات الحديثة في الإدارة)","subject":"أصول الإدارة","pages":45,"url":"docs/sum-mgmt.pdf"},{"id":"sum-comp2","section":"summaries","title":"ملخص شامل وبنك أسئلة ونماذج امتحانات — تطبيقات إدارية واقتصادية بالحاسب","subject":"دراسات إدارية واقتصادية بالحاسب","pages":42,"url":"docs/sum-comp2.pdf"},{"id":"sum-comp1","section":"summaries","title":"المراجعة النهائية في الاقتصاد باستخدام الحاسب الآلي — الجزء الأول والسكاشن","subject":"دراسات إدارية واقتصادية بالحاسب","pages":41,"url":"docs/sum-comp1.pdf"},{"id":"sec-ob-ch3","section":"sections","title":"أسئلة الفصل الثالث — السلوك التنظيمي (اختيار من متعدد)","subject":"السلوك التنظيمي","pages":6,"url":"docs/sec-ob-ch3.pdf"},{"id":"sec-ob-s6","section":"sections","title":"سيكشن 6 — السلوك التنظيمي (د. أمين منصور)","subject":"السلوك التنظيمي","pages":6,"url":"docs/sec-ob-s6.pdf"},{"id":"sec-ob-s7","section":"sections","title":"سيكشن 7 — السلوك التنظيمي (د. أمين منصور)","subject":"السلوك التنظيمي","pages":13,"url":"docs/sec-ob-s7.pdf"},{"id":"sec-ob-ch4","section":"sections","title":"أسئلة الفصل الرابع — السلوك التنظيمي","subject":"السلوك التنظيمي","pages":8,"url":"docs/sec-ob-ch4.pdf"},{"id":"sec-comp-ecom","section":"sections","title":"أسئلة الفصل الثاني: التجارة الإلكترونية","subject":"دراسات إدارية واقتصادية بالحاسب","pages":15,"url":"docs/sec-comp-ecom.pdf"},{"id":"sec-comp-ecom-tf","section":"sections","title":"المحاضرة الثانية: التجارة الإلكترونية (صح/خطأ واختيار)","subject":"دراسات إدارية واقتصادية بالحاسب","pages":3,"url":"docs/sec-comp-ecom-tf.pdf"},{"id":"sec-comp-eviews","section":"sections","title":"تابع أساسيات استخدام EViews — أسئلة","subject":"دراسات إدارية واقتصادية بالحاسب","pages":4,"url":"docs/sec-comp-eviews.pdf"}];
+const DOCS = [{"id":"micro-markets","section":"examples","title":"بنك أسئلة الاقتصاد: المنافسة التامة والاحتكار وتنظيم الدولة","subject":"أصول الاقتصاد الجزئي","pages":10,"url":"docs/micro-markets.pdf"},{"id":"micro-graphs","section":"examples","title":"مبادئ الاقتصاد الجزئي: الرسومات والمسائل محلولة بالشرح","subject":"أصول الاقتصاد الجزئي","pages":25,"url":"docs/micro-graphs.pdf"},{"id":"busmath","section":"examples","title":"أمثلة وتطبيقات رياضيات الأعمال محلولة","subject":"رياضيات الأعمال","pages":49,"url":"docs/busmath.pdf"},{"id":"acc1","section":"examples","title":"أمثلة وتطبيقات محلولة: أصول المحاسبة المالية (الجزء الأول)","subject":"أصول المحاسبة المالية (1)","pages":59,"url":"docs/acc1.pdf"},{"id":"comp-part1","section":"examples","title":"أمثلة وتطبيقات محلولة: كتاب الحاسب الآلي (الجزء الأول)","subject":"دراسات إدارية واقتصادية بالحاسب","pages":8,"url":"docs/comp-part1.pdf"},{"id":"comp-part2","section":"examples","title":"أمثلة وتطبيقات محلولة: كتاب الحاسب الآلي (الجزء الثاني — د. أمل جاد)","subject":"دراسات إدارية واقتصادية بالحاسب","pages":19,"url":"docs/comp-part2.pdf"},{"id":"sum-micro","section":"summaries","title":"المراجعة النهائية في الاقتصاد الجزئي — شاملة السكاشن والحلول والرسومات","subject":"أصول الاقتصاد الجزئي","pages":44,"url":"docs/sum-micro.pdf"},{"id":"sum-acc1","section":"summaries","title":"المراجعة النهائية في أصول المحاسبة المالية — شاملة السكاشن","subject":"أصول المحاسبة المالية (1)","pages":32,"url":"docs/sum-acc1.pdf"},{"id":"sum-law","section":"summaries","title":"المراجعة النهائية في مدخل العلوم القانونية","subject":"مدخل القانون","pages":34,"url":"docs/sum-law.pdf"},{"id":"sum-busmath","section":"summaries","title":"المراجعة النهائية الشاملة في رياضيات الأعمال","subject":"رياضيات الأعمال","pages":37,"url":"docs/sum-busmath.pdf"},{"id":"sum-ob","section":"summaries","title":"المراجعة النهائية في السلوك التنظيمي — شاملة السكاشن وبنوك الأسئلة","subject":"السلوك التنظيمي","pages":39,"url":"docs/sum-ob.pdf"},{"id":"sum-mgmt","section":"summaries","title":"المراجعة النهائية في أصول الإدارة (الاتجاهات الحديثة في الإدارة)","subject":"أصول الإدارة","pages":45,"url":"docs/sum-mgmt.pdf"},{"id":"sum-comp2","section":"summaries","title":"ملخص شامل وبنك أسئلة ونماذج امتحانات — تطبيقات إدارية واقتصادية بالحاسب","subject":"دراسات إدارية واقتصادية بالحاسب","pages":42,"url":"docs/sum-comp2.pdf"},{"id":"sum-comp1","section":"summaries","title":"المراجعة النهائية في الاقتصاد باستخدام الحاسب الآلي — الجزء الأول والسكاشن","subject":"دراسات إدارية واقتصادية بالحاسب","pages":41,"url":"docs/sum-comp1.pdf"},{"id":"sum-acc1-cfs","section":"summaries","title":"قائمة التدفقات النقدية — شكل القائمة وخطوات الإعداد","subject":"أصول المحاسبة المالية (1)","pages":2,"url":"docs/sum-acc1-cfs.pdf"},{"id":"sec-ob-ch3","section":"sections","title":"أسئلة الفصل الثالث — السلوك التنظيمي (اختيار من متعدد)","subject":"السلوك التنظيمي","pages":6,"url":"docs/sec-ob-ch3.pdf"},{"id":"sec-ob-s6","section":"sections","title":"سيكشن 6 — السلوك التنظيمي (د. أمين منصور)","subject":"السلوك التنظيمي","pages":6,"url":"docs/sec-ob-s6.pdf"},{"id":"sec-ob-s7","section":"sections","title":"سيكشن 7 — السلوك التنظيمي (د. أمين منصور)","subject":"السلوك التنظيمي","pages":13,"url":"docs/sec-ob-s7.pdf"},{"id":"sec-ob-ch4","section":"sections","title":"أسئلة الفصل الرابع — السلوك التنظيمي","subject":"السلوك التنظيمي","pages":8,"url":"docs/sec-ob-ch4.pdf"},{"id":"sec-comp-ecom","section":"sections","title":"أسئلة الفصل الثاني: التجارة الإلكترونية","subject":"دراسات إدارية واقتصادية بالحاسب","pages":15,"url":"docs/sec-comp-ecom.pdf"},{"id":"sec-comp-ecom-tf","section":"sections","title":"المحاضرة الثانية: التجارة الإلكترونية (صح/خطأ واختيار)","subject":"دراسات إدارية واقتصادية بالحاسب","pages":3,"url":"docs/sec-comp-ecom-tf.pdf"},{"id":"sec-comp-eviews","section":"sections","title":"تابع أساسيات استخدام EViews — أسئلة","subject":"دراسات إدارية واقتصادية بالحاسب","pages":4,"url":"docs/sec-comp-eviews.pdf"},{"id":"sec-comp-ecom2","section":"sections","title":"الفصل الثاني: التجارة الإلكترونية — أدوات التجارة (أسئلة)","subject":"دراسات إدارية واقتصادية بالحاسب","pages":9,"url":"docs/sec-comp-ecom2.pdf"},{"id":"sec-acc1-s10","section":"sections","title":"سكشن 10 — الإفصاح والعرض (أسئلة)","subject":"أصول المحاسبة المالية (1)","pages":3,"url":"docs/sec-acc1-s10.pdf"},{"id":"sec-comp-s1","section":"sections","title":"سيكشن 1 — تطبيقات إدارية واقتصادية باستخدام الحاسب (جزء الاقتصاد)","subject":"دراسات إدارية واقتصادية بالحاسب","pages":3,"url":"docs/sec-comp-s1.pdf"},{"id":"sec-acc1-s4","section":"sections","title":"سكشن 4 — التوجيه المحاسبي للعمليات المرتبطة بالبضاعة","subject":"أصول المحاسبة المالية (1)","pages":4,"url":"docs/sec-acc1-s4.pdf"},{"id":"sec-acc1-s9","section":"sections","title":"سكشن 9 — تصحيح الأخطاء (أسئلة)","subject":"أصول المحاسبة المالية (1)","pages":4,"url":"docs/sec-acc1-s9.pdf"},{"id":"sec-mgmt-s1","section":"sections","title":"السيكشن الأول — الفصل الأول: أسئلة","subject":"أصول الإدارة","pages":6,"url":"docs/sec-mgmt-s1.pdf"},{"id":"sec-mgmt-s2","section":"sections","title":"السيكشن الثاني — الفصل الثاني: مراحل تطور الإدارة","subject":"أصول الإدارة","pages":4,"url":"docs/sec-mgmt-s2.pdf"},{"id":"sec-mgmt-s6","section":"sections","title":"السيكشن السادس — الفصل السادس: التوجيه","subject":"أصول الإدارة","pages":6,"url":"docs/sec-mgmt-s6.pdf"},{"id":"sec-mgmt-s3","section":"sections","title":"السيكشن الثالث — الفصل الثالث: المتغيرات البيئية","subject":"أصول الإدارة","pages":5,"url":"docs/sec-mgmt-s3.pdf"},{"id":"sec-mgmt-ch4","section":"sections","title":"أصول الإدارة — الفصل الرابع (أسئلة)","subject":"أصول الإدارة","pages":8,"url":"docs/sec-mgmt-ch4.pdf"},{"id":"sec-mgmt-ch5","section":"sections","title":"الفصل الخامس: التنظيم (أسئلة)","subject":"أصول الإدارة","pages":7,"url":"docs/sec-mgmt-ch5.pdf"},{"id":"sec-mgmt-ch8","section":"sections","title":"أصول الإدارة — الفصل الثامن (أسئلة)","subject":"أصول الإدارة","pages":7,"url":"docs/sec-mgmt-ch8.pdf"},{"id":"sec-acc1-s2","section":"sections","title":"سكشن 2 — التوجيه المحاسبي للعمليات المرتبطة برأس المال","subject":"أصول المحاسبة المالية (1)","pages":4,"url":"docs/sec-acc1-s2.pdf"},{"id":"sec-acc1-s3","section":"sections","title":"سكشن 3 — التوجيه المحاسبي للعمليات المرتبطة بالأصول الثابتة","subject":"أصول المحاسبة المالية (1)","pages":4,"url":"docs/sec-acc1-s3.pdf"},{"id":"sec-acc1-s5","section":"sections","title":"سكشن 5 — تابع التوجيه المحاسبي للعمليات المرتبطة بالبضاعة","subject":"أصول المحاسبة المالية (1)","pages":3,"url":"docs/sec-acc1-s5.pdf"},{"id":"sec-acc1-b3","section":"sections","title":"الباب الثالث: التبويب والتلخيص بالمنشآت الفردية — أسئلة","subject":"أصول المحاسبة المالية (1)","pages":2,"url":"docs/sec-acc1-b3.pdf"},{"id":"sec-acc1-s7","section":"sections","title":"السيكشن السابع — المعالجة المحاسبية للأوراق التجارية (الشيكات)","subject":"أصول المحاسبة المالية (1)","pages":4,"url":"docs/sec-acc1-s7.pdf"},{"id":"sec-micro-p2a","section":"sections","title":"أسئلة الاقتصاد الجزئي — الجزء الثاني (مجموعة 1)","subject":"أصول الاقتصاد الجزئي","pages":14,"url":"docs/sec-micro-p2a.pdf"},{"id":"sec-micro-p2b","section":"sections","title":"أسئلة الاقتصاد الجزئي — الجزء الثاني (مجموعة 2)","subject":"أصول الاقتصاد الجزئي","pages":13,"url":"docs/sec-micro-p2b.pdf"},{"id":"sec-acc1-double","section":"sections","title":"نظرية القيد المزدوج وتحليل العمليات — أسئلة محلولة","subject":"أصول المحاسبة المالية (1)","pages":8,"url":"docs/sec-acc1-double.pdf"},{"id":"sec-micro-ppf","section":"sections","title":"أسئلة الاقتصاد الجزئي — التحليل الجزئي ومنحنى إمكانيات الإنتاج","subject":"أصول الاقتصاد الجزئي","pages":18,"url":"docs/sec-micro-ppf.pdf"},{"id":"sec-busmath-det","section":"notes","title":"المحددات — ملاحظات مكتوبة بخط اليد","subject":"رياضيات الأعمال","pages":8,"url":"docs/sec-busmath-det.pdf"},{"id":"sec-busmath-seq-a","section":"notes","title":"المتتابعات الحسابية — ملاحظات مكتوبة بخط اليد","subject":"رياضيات الأعمال","pages":4,"url":"docs/sec-busmath-seq-a.pdf"},{"id":"sec-busmath-seq-g","section":"notes","title":"المتتابعات الهندسية (سكشن 6) — ملاحظات مكتوبة بخط اليد","subject":"رياضيات الأعمال","pages":5,"url":"docs/sec-busmath-seq-g.pdf"}];
 
 const LETTERS = ['أ', 'ب', 'ج', 'د'];
 const STORE_KEY = 'mzakra_banks_all_v1';
@@ -1371,10 +1384,11 @@ function buildDocs() {
 function docsCardHtml(section) {
   const isSum = section === 'summaries';
   const isSec = section === 'sections';
-  const accent = isSec ? '#0f766e' : (isSum ? '#4338ca' : '#b45309');
-  const soft = isSec ? '#ccfbf1' : (isSum ? '#e0e7ff' : '#fef3c7');
-  const title = isSec ? 'كل السكاشن' : (isSum ? 'كل الملخصات' : 'كل الأمثلة');
-  const icon = isSec ? '🗂️' : (isSum ? '📚' : '📄');
+  const isNotes = section === 'notes';
+  const accent = isNotes ? '#7c3aed' : (isSec ? '#0f766e' : (isSum ? '#4338ca' : '#b45309'));
+  const soft = isNotes ? '#ede9fe' : (isSec ? '#ccfbf1' : (isSum ? '#e0e7ff' : '#fef3c7'));
+  const title = isNotes ? 'كل الملاحظات' : (isSec ? 'كل السكاشن' : (isSum ? 'كل الملخصات' : 'كل الأمثلة'));
+  const icon = isNotes ? '✍️' : (isSec ? '🗂️' : (isSum ? '📚' : '📄'));
   const n = DOCS.filter(function (d) { return (d.section || 'examples') === section; }).length;
   return '<div class="home-card" style="border-top-color:' + accent + '" onclick="openDocs(\'' + section + '\')">'
     + '<div class="home-card-head">'
@@ -1386,20 +1400,47 @@ function docsCardHtml(section) {
     + '</div>';
 }
 
+function docRowHtml(d) {
+  return '<div class="doc-row" onclick="openDoc(\'' + d.id + '\')">'
+    + '<div class="doc-icon">📄</div>'
+    + '<div class="doc-main"><b>' + d.title + '</b><span>' + d.subject + ' • ' + d.pages + ' صفحة</span></div>'
+    + '<div class="doc-open">افتح</div>'
+    + '</div>';
+}
+
+/* ترتيب المواد جوه قسم السكاشن: كل مادة لوحدها */
+const SECTION_SUBJECT_ORDER = [
+  'أصول المحاسبة المالية (1)',
+  'السلوك التنظيمي',
+  'أصول الإدارة',
+  'دراسات إدارية واقتصادية بالحاسب',
+  'أصول الاقتصاد الجزئي',
+  'رياضيات الأعمال',
+  'مدخل القانون'
+];
+
 function openDocs(sec) {
   const section = sec || 'examples';
   const list = document.getElementById('docsList');
   if (list) {
-    list.innerHTML = DOCS.filter(function (d) { return (d.section || 'examples') === section; }).map(function (d) {
-      return '<div class="doc-row" onclick="openDoc(\'' + d.id + '\')">'
-        + '<div class="doc-icon">📄</div>'
-        + '<div class="doc-main"><b>' + d.title + '</b><span>' + d.subject + ' • ' + d.pages + ' صفحة</span></div>'
-        + '<div class="doc-open">افتح</div>'
-        + '</div>';
-    }).join('');
+    const rows = DOCS.filter(function (d) { return (d.section || 'examples') === section; });
+    if (section === 'sections' || section === 'notes') {
+      const groups = {};
+      rows.forEach(function (d) { (groups[d.subject] = groups[d.subject] || []).push(d); });
+      const known = SECTION_SUBJECT_ORDER.filter(function (k) { return groups[k]; });
+      const extra = Object.keys(groups).filter(function (k) { return SECTION_SUBJECT_ORDER.indexOf(k) === -1; });
+      list.innerHTML = known.concat(extra).map(function (k) {
+        return '<div class="doc-group-title">' + k + ' <span>' + groups[k].length + ' ملف</span></div>'
+          + groups[k].map(docRowHtml).join('');
+      }).join('');
+    } else {
+      list.innerHTML = rows.map(docRowHtml).join('');
+    }
   }
   const t = document.getElementById('docsTitle');
-  if (t) t.textContent = section === 'summaries' ? 'ملخصات شاملة للمواد' : (section === 'sections' ? 'سكاشن وأسئلة المحاضرات' : 'أمثلة الكتاب المحلولة');
+  if (t) t.textContent = section === 'summaries' ? 'ملخصات شاملة للمواد' : (section === 'sections' ? 'سكاشن وأسئلة المحاضرات' : (section === 'notes' ? 'ملاحظات مكتوبة بخط اليد' : 'أمثلة الكتاب المحلولة'));
+  const b = document.getElementById('docsBadge');
+  if (b) b.textContent = section === 'summaries' ? '📚 ملخصات المواد' : (section === 'sections' ? '🗂️ سكاشن وأسئلة المحاضرات' : (section === 'notes' ? '✍️ ملاحظات مكتوبة بخط اليد' : '📄 من كتب المنهج'));
   document.getElementById('homeScreen').style.display = 'none';
   document.getElementById('bankScreen').style.display = 'none';
   document.getElementById('docScreen').style.display = 'none';
@@ -1445,6 +1486,10 @@ function buildHome() {
   if (DOCS.filter(function (d) { return d.section === 'sections'; }).length) {
     docsFirst.push('<div class="home-section-title">🗂️ سكاشن وأسئلة المحاضرات</div>');
     docsFirst.push(docsCardHtml('sections'));
+  }
+  if (DOCS.filter(function (d) { return d.section === 'notes'; }).length) {
+    docsFirst.push('<div class="home-section-title">✍️ ملاحظات مكتوبة بخط اليد</div>');
+    docsFirst.push(docsCardHtml('notes'));
   }
   const examsHtml = '<div class="home-section-title">📝 امتحانات تفاعلية</div>' + SUBJECT_ORDER.map(function (id, i) {
     const m = bankMeta(id);

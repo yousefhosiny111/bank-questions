@@ -1431,7 +1431,17 @@ function buildHome() {
   const total = SUBJECT_ORDER.reduce(function (sum, id) { return sum + bankMeta(id).count; }, 0);
   document.getElementById('homeStatSubjects').textContent = SUBJECT_ORDER.length;
   document.getElementById('homeStatQuestions').textContent = total;
-  list.innerHTML = '<div class="home-section-title">📝 امتحانات تفاعلية</div>' + SUBJECT_ORDER.map(function (id, i) {
+  /* DOCS_FIRST: أقسام الملفات (الملخصات ثم الأمثلة) فوق بنوك الأسئلة */
+  const docsFirst = [];
+  if (DOCS.filter(function (d) { return d.section === 'summaries'; }).length) {
+    docsFirst.push('<div class="home-section-title">📚 ملخصات شاملة للمواد</div>');
+    docsFirst.push(docsCardHtml('summaries'));
+  }
+  if (DOCS.filter(function (d) { return (d.section || 'examples') === 'examples'; }).length) {
+    docsFirst.push('<div class="home-section-title">📄 أمثلة الكتاب المحلولة</div>');
+    docsFirst.push(docsCardHtml('examples'));
+  }
+  const examsHtml = '<div class="home-section-title">📝 امتحانات تفاعلية</div>' + '<div class="home-section-title">📝 امتحانات تفاعلية</div>' + SUBJECT_ORDER.map(function (id, i) {
     const m = bankMeta(id);
     const accent = HOME_ACCENTS[i % HOME_ACCENTS.length];
     return '<div class="home-card" style="border-top-color:' + accent + '" onclick="openBank(\'' + id + '\')">'
@@ -1442,15 +1452,8 @@ function buildHome() {
       + '<div class="home-card-meta"><span class="home-card-count">' + m.count + ' سؤال</span></div>'
       + '<button class="home-card-btn" type="button" style="background:' + accent + '" onclick="event.stopPropagation();openBank(\'' + id + '\')">افتح البنك</button>'
       + '</div>';
-  }).join('');
-  if (DOCS.filter(function (d) { return (d.section || 'examples') === 'examples'; }).length) {
-    list.insertAdjacentHTML('beforeend', '<div class="home-section-title">📄 أمثلة الكتاب المحلولة</div>');
-    list.insertAdjacentHTML('beforeend', docsCardHtml('examples'));
-  }
-  if (DOCS.filter(function (d) { return d.section === 'summaries'; }).length) {
-    list.insertAdjacentHTML('beforeend', '<div class="home-section-title">📚 ملخصات شاملة للمواد</div>');
-    list.insertAdjacentHTML('beforeend', docsCardHtml('summaries'));
-  }
+  }).join('');;
+  list.innerHTML = docsFirst.join('') + examsHtml;
 }
 
 async function openBank(id) {

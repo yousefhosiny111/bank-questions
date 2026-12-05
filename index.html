@@ -549,6 +549,18 @@
   }
 
 
+.docs-list { direction: rtl; max-width: 900px; margin: 16px auto 24px; padding: 0 14px; display: grid; gap: 10px; }
+.doc-row { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; cursor: pointer; box-shadow: 0 12px 26px -24px rgba(15,23,42,.7); }
+.doc-icon { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; background: #fef3c7; color: #b45309; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; }
+.doc-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.doc-main b { font-size: .95rem; font-weight: 900; color: var(--text); line-height: 1.6; }
+.doc-main span { font-size: .8rem; font-weight: 700; color: var(--muted, #64748b); }
+.doc-open { flex: 0 0 auto; background: #b45309; color: #fff; font-weight: 900; font-size: .85rem; padding: 8px 16px; border-radius: 999px; }
+.doc-bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
+.doc-bar #docTitle { flex: 1 1 auto; font-size: .85rem; font-weight: 900; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-bar a { flex: 0 0 auto; font-size: .82rem; font-weight: 800; color: var(--primary); text-decoration: none; }
+.doc-bar button { flex: 0 0 auto; }
+.docs-actions { display: flex; justify-content: center; padding: 4px 14px 28px; }
 .load-toast{position:fixed;top:10px;left:0;right:0;margin:0 auto;width:max-content;max-width:92vw;z-index:99999;background:#0b2550;color:#fff;font-weight:800;font-size:0.92rem;padding:10px 18px;border-radius:999px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);display:none}
   /* ===== إضافات: شريط اختيار المادة فوق ===== */
   .subj-bar { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; max-width: 1100px; margin: 0 auto 18px; padding: 0 14px 6px; scrollbar-width: none; }
@@ -632,6 +644,28 @@
     <div class="stat-card"><b id="homeStatQuestions">0</b><span>سؤال</span></div>
   </div>
   <div class="home-list" id="homeList"></div>
+</div>
+
+<!-- ============================================================
+     أمثلة الكتاب المحلولة: ملفات PDF من الكتب، بتتحمّل عند الفتح.
+     ============================================================ -->
+<div id="docsScreen" style="display:none">
+  <div class="home-hero">
+    <span class="home-badge">📄 من كتب المنهج</span>
+    <h1 class="home-title">أمثلة الكتاب المحلولة</h1>
+    <p class="home-sub">اختار الملف، وهيتحمّل على جهازك وقت الفتح بس — كل ملف لوحده.</p>
+  </div>
+  <div class="docs-list" id="docsList"></div>
+  <div class="docs-actions"><button class="btn btn-soft" type="button" onclick="showHome()">🏠 رجوع للرئيسية</button></div>
+</div>
+
+<div id="docScreen" style="display:none">
+  <div class="doc-bar">
+    <button class="btn btn-soft" type="button" onclick="closeDoc()">رجوع</button>
+    <span id="docTitle"></span>
+    <a id="docLink" href="#" target="_blank" rel="noopener">تاب جديد</a>
+  </div>
+  <iframe id="docFrame" src="about:blank" style="width:100%;height:80vh;border:0;background:#fff"></iframe>
 </div>
 
 <!-- ============================================================
@@ -765,6 +799,7 @@ const SUBJECT_ORDER = ["micro","law","ob","acc1","mgmt","comp","busmath"];
 /* الامتحان الكامل مع الحل وورقة الكلية لكل مادة (نفس اللي في الموقع) */
 const EXAMS = {};
 const BANK_META = {"micro":{"name":"أصول الاقتصاد الجزئي","count":350},"law":{"name":"مدخل القانون","count":500},"ob":{"name":"السلوك التنظيمي","count":345},"acc1":{"name":"أصول المحاسبة المالية (1)","count":550},"mgmt":{"name":"أصول الإدارة","count":350},"comp":{"name":"دراسات إدارية واقتصادية باستخدام الحاسب الآلي","count":700},"busmath":{"name":"رياضيات الأعمال","count":396}};
+const DOCS = [{"id":"micro-markets","title":"بنك أسئلة الاقتصاد: المنافسة التامة والاحتكار وتنظيم الدولة","subject":"أصول الاقتصاد الجزئي","pages":10,"url":"docs/micro-markets.pdf"},{"id":"micro-graphs","title":"مبادئ الاقتصاد الجزئي: الرسومات والمسائل محلولة بالشرح","subject":"أصول الاقتصاد الجزئي","pages":25,"url":"docs/micro-graphs.pdf"},{"id":"busmath","title":"أمثلة وتطبيقات رياضيات الأعمال محلولة","subject":"رياضيات الأعمال","pages":49,"url":"docs/busmath.pdf"},{"id":"acc1","title":"أمثلة وتطبيقات محلولة: أصول المحاسبة المالية (الجزء الأول)","subject":"أصول المحاسبة المالية (1)","pages":59,"url":"docs/acc1.pdf"},{"id":"comp-part1","title":"أمثلة وتطبيقات محلولة: كتاب الحاسب الآلي (الجزء الأول)","subject":"دراسات إدارية واقتصادية بالحاسب","pages":8,"url":"docs/comp-part1.pdf"},{"id":"comp-part2","title":"أمثلة وتطبيقات محلولة: كتاب الحاسب الآلي (الجزء الثاني — د. أمل جاد)","subject":"دراسات إدارية واقتصادية بالحاسب","pages":19,"url":"docs/comp-part2.pdf"}];
 
 const LETTERS = ['أ', 'ب', 'ج', 'د'];
 const STORE_KEY = 'mzakra_banks_all_v1';
@@ -1320,6 +1355,56 @@ document.getElementById('studentName').addEventListener('input', (e) => {
 const HOME_ICONS = { micro: '📈', law: '⚖️', ob: '🧩', acc1: '🧾', mgmt: '🗂️', comp: '💻', busmath: '📊' };
 const HOME_ACCENTS = ['#1d4ed8', '#0f766e', '#7c3aed', '#2563eb', '#0891b2', '#0f766e', '#d97706'];
 
+function buildDocs() {
+  const list = document.getElementById('docsList');
+  if (!list) return;
+  list.innerHTML = DOCS.map(function (d) {
+    return '<div class="doc-row" onclick="openDoc(\'' + d.id + '\')">'
+      + '<div class="doc-icon">📄</div>'
+      + '<div class="doc-main"><b>' + d.title + '</b><span>' + d.subject + ' • ' + d.pages + ' صفحة</span></div>'
+      + '<div class="doc-open">افتح</div>'
+      + '</div>';
+  }).join('');
+}
+
+function docsCardHtml() {
+  return '<div class="home-card" style="border-top-color:#b45309" onclick="openDocs()">'
+    + '<div class="home-card-head">'
+    + '<div class="home-card-icon" style="color:#b45309;background:#b4530914">📄</div>'
+    + '<h2 class="home-card-title">أمثلة الكتاب المحلولة</h2>'
+    + '</div>'
+    + '<div class="home-card-meta"><span class="home-card-count" style="background:#fef3c7;color:#b45309">' + DOCS.length + ' ملف PDF</span></div>'
+    + '<button class="home-card-btn" type="button" style="background:#b45309" onclick="event.stopPropagation();openDocs()">افتح القسم</button>'
+    + '</div>';
+}
+
+function openDocs() {
+  document.getElementById('homeScreen').style.display = 'none';
+  document.getElementById('bankScreen').style.display = 'none';
+  document.getElementById('docScreen').style.display = 'none';
+  document.getElementById('docsScreen').style.display = '';
+  window.scrollTo(0, 0);
+}
+
+function openDoc(id) {
+  const d = DOCS.filter(function (x) { return x.id === id; })[0];
+  if (!d) return;
+  const frame = document.getElementById('docFrame');
+  frame.src = d.url;
+  document.getElementById('docTitle').textContent = d.title;
+  document.getElementById('docLink').href = d.url;
+  document.getElementById('docsScreen').style.display = 'none';
+  document.getElementById('docScreen').style.display = '';
+  window.scrollTo(0, 0);
+}
+
+function closeDoc() {
+  const frame = document.getElementById('docFrame');
+  if (frame) frame.src = 'about:blank';
+  document.getElementById('docScreen').style.display = 'none';
+  document.getElementById('docsScreen').style.display = '';
+}
+
 function buildHome() {
   const list = document.getElementById('homeList');
   if (!list) return;
@@ -1338,6 +1423,7 @@ function buildHome() {
       + '<button class="home-card-btn" type="button" style="background:' + accent + '" onclick="event.stopPropagation();openBank(\'' + id + '\')">افتح البنك</button>'
       + '</div>';
   }).join('');
+  if (DOCS.length) { list.insertAdjacentHTML('beforeend', docsCardHtml()); }
 }
 
 async function openBank(id) {
@@ -1355,6 +1441,10 @@ async function openBank(id) {
 function showHome() {
   document.getElementById('homeScreen').style.display = '';
   document.getElementById('bankScreen').style.display = 'none';
+  const ds = document.getElementById('docsScreen');
+  if (ds) ds.style.display = 'none';
+  const dcs = document.getElementById('docScreen');
+  if (dcs) { dcs.style.display = 'none'; const f = document.getElementById('docFrame'); if (f) f.src = 'about:blank'; }
   window.scrollTo(0, 0);
 }
 
@@ -1365,6 +1455,7 @@ function showBank() {
 
 load();
 buildHome();
+buildDocs();
 if (BANKS[state.subject]) { renderAll(); }
 showHome();
 

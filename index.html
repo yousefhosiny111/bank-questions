@@ -570,6 +570,19 @@
 .doc-main b { font-size: .95rem; font-weight: 900; color: var(--text); line-height: 1.6; }
 .doc-main span { font-size: .8rem; font-weight: 700; color: var(--muted, #64748b); }
 .doc-open { flex: 0 0 auto; background: #b45309; color: #fff; font-weight: 900; font-size: .85rem; padding: 8px 16px; border-radius: 999px; }
+.subj-card { background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--primary); border-radius: 20px; padding: 14px 14px 16px; box-shadow: 0 16px 32px -26px rgba(15,23,42,.6); margin-bottom: 14px; }
+.subj-head { display: flex; align-items: center; gap: 12px; }
+.subj-name { margin: 0; font-size: 1.02rem; font-weight: 900; color: #0f172a; line-height: 1.35; }
+.subj-sub { font-size: .78rem; color: #64748b; font-weight: 700; margin-top: 3px; }
+.subj-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.subj-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: #f8fafc; color: #0f172a; font-family: inherit; font-weight: 800; font-size: .82rem; padding: 9px 13px; border-radius: 12px; cursor: pointer; }
+.subj-chip b { background: #e2e8f0; border-radius: 8px; padding: 1px 7px; font-size: .76rem; color: #334155; }
+.subj-chip.ans { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+.subj-chip.ans b { background: #d1fae5; color: #065f46; }
+.doc-ans { flex: 0 0 auto; background: #0f766e; color: #fff; font-weight: 900; font-size: .8rem; padding: 8px 12px; border-radius: 999px; margin-left: 6px; }
+.doc-empty { background: #fff; border: 1px dashed var(--border); border-radius: 16px; padding: 18px 16px; color: #64748b; font-weight: 700; text-align: center; }
+.home-note { color: #64748b; font-weight: 700; font-size: .82rem; margin: -4px 2px 10px; }
+
 .doc-bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
 .doc-bar #docTitle { flex: 1 1 auto; font-size: .85rem; font-weight: 900; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .doc-bar a { flex: 0 0 auto; font-size: .82rem; font-weight: 800; color: var(--primary); text-decoration: none; }
@@ -1369,6 +1382,79 @@ document.getElementById('studentName').addEventListener('input', (e) => {
 const HOME_ICONS = { micro: '📈', law: '⚖️', ob: '🧩', acc1: '🧾', mgmt: '🗂️', comp: '💻', busmath: '📊' };
 const HOME_ACCENTS = ['#1d4ed8', '#0f766e', '#7c3aed', '#2563eb', '#0891b2', '#0f766e', '#d97706'];
 
+const SECTION_TITLES = {
+  summaries: 'ملخصات شاملة للمواد',
+  examples: 'أمثلة الكتاب المحلولة',
+  sections: 'سكاشن وأسئلة المحاضرات',
+  notes: 'ملاحظات مكتوبة بخط اليد',
+  answers: 'الإجابات النموذجية'
+};
+const SECTION_BADGES = {
+  summaries: '📚 ملخصات المواد',
+  examples: '📄 من كتب المنهج',
+  sections: '🗂️ سكاشن وأسئلة المحاضرات',
+  notes: '✍️ ملاحظات مكتوبة بخط اليد',
+  answers: '📑 الإجابات النموذجية'
+};
+
+/* المواد بترتيبها، وكل مادة مربوطة ببنك أسئلتها */
+const SUBJECT_BLOCKS = [
+  { subject: 'أصول الاقتصاد الجزئي', bank: 'micro' },
+  { subject: 'مدخل القانون', bank: 'law' },
+  { subject: 'أصول المحاسبة المالية (1)', bank: 'acc1' },
+  { subject: 'أصول الإدارة', bank: 'mgmt' },
+  { subject: 'السلوك التنظيمي', bank: 'ob' },
+  { subject: 'دراسات إدارية واقتصادية بالحاسب', bank: 'comp' },
+  { subject: 'رياضيات الأعمال', bank: 'busmath' }
+];
+
+function openAnswers(id) {
+  const d = DOCS.filter(function (x) { return x.id === id; })[0];
+  if (!d || !d.answers) return;
+  const frame = document.getElementById('docFrame');
+  frame.src = d.answers;
+  document.getElementById('docTitle').textContent = 'الإجابات النموذجية — ' + d.title;
+  document.getElementById('docLink').href = d.answers;
+  document.getElementById('docsScreen').style.display = 'none';
+  document.getElementById('docScreen').style.display = '';
+  window.scrollTo(0, 0);
+}
+
+function answersRowHtml(d) {
+  return '<div class="doc-row" onclick="openAnswers(\'' + d.id + '\')">'
+    + '<div class="doc-icon">📑</div>'
+    + '<div class="doc-main"><b>' + d.title + '</b><span>' + d.subject + ' • إجابات نموذجية</span></div>'
+    + '<div class="doc-open" style="background:#0f766e">افتح</div>'
+    + '</div>';
+}
+
+function subjectCardHtml(b, i) {
+  const accent = HOME_ACCENTS[i % HOME_ACCENTS.length];
+  const icon = HOME_ICONS[b.bank] || '📗';
+  const cnt = function (sec) {
+    return DOCS.filter(function (d) { return (d.section || 'examples') === sec && d.subject === b.subject; }).length;
+  };
+  const ans = DOCS.filter(function (d) { return !!d.answers && d.subject === b.subject; }).length;
+  const qn = (BANK_META[b.bank] && BANK_META[b.bank].count) || 0;
+  const files = cnt('summaries') + cnt('examples') + cnt('sections') + cnt('notes');
+  const chip = function (label, n, fn, cls) {
+    return '<button class="subj-chip' + (cls ? ' ' + cls : '') + '" type="button" onclick="' + fn + '">' + label + ' <b>' + n + '</b></button>';
+  };
+  const q = function (v) { return "'" + v + "'"; };
+  const chips = [];
+  if (cnt('summaries')) chips.push(chip('📚 ملخصات', cnt('summaries'), 'openDocs(' + q('summaries') + ',' + q(b.subject) + ')'));
+  if (cnt('examples')) chips.push(chip('📄 أمثلة محلولة', cnt('examples'), 'openDocs(' + q('examples') + ',' + q(b.subject) + ')'));
+  if (cnt('sections')) chips.push(chip('🗂️ سكاشن', cnt('sections'), 'openDocs(' + q('sections') + ',' + q(b.subject) + ')'));
+  if (ans) chips.push(chip('📑 الإجابات', ans, 'openDocs(' + q('answers') + ',' + q(b.subject) + ')', 'ans'));
+  if (cnt('notes')) chips.push(chip('✍️ ملاحظات', cnt('notes'), 'openDocs(' + q('notes') + ',' + q(b.subject) + ')'));
+  if (qn) chips.push(chip('📝 امتحانات', qn, 'openBank(' + q(b.bank) + ')'));
+  return '<div class="subj-card" style="border-top-color:' + accent + '">'
+    + '<div class="subj-head"><div class="home-card-icon" style="color:' + accent + ';background:' + accent + '14">' + icon + '</div>'
+    + '<div><h2 class="subj-name">' + b.subject + '</h2><div class="subj-sub">' + files + ' ملف • ' + qn + ' سؤال تفاعلي</div></div></div>'
+    + '<div class="subj-chips">' + chips.join('') + '</div>'
+    + '</div>';
+}
+
 function buildDocs() {
   const list = document.getElementById('docsList');
   if (!list) return;
@@ -1404,6 +1490,7 @@ function docRowHtml(d) {
   return '<div class="doc-row" onclick="openDoc(\'' + d.id + '\')">'
     + '<div class="doc-icon">📄</div>'
     + '<div class="doc-main"><b>' + d.title + '</b><span>' + d.subject + ' • ' + d.pages + ' صفحة</span></div>'
+    + (d.answers ? '<div class="doc-ans" onclick="event.stopPropagation();openAnswers(\'' + d.id + '\')">الإجابات</div>' : '')
     + '<div class="doc-open">افتح</div>'
     + '</div>';
 }
@@ -1419,12 +1506,20 @@ const SECTION_SUBJECT_ORDER = [
   'مدخل القانون'
 ];
 
-function openDocs(sec) {
+function openDocs(sec, subject) {
   const section = sec || 'examples';
+  const subj = subject || '';
   const list = document.getElementById('docsList');
   if (list) {
-    const rows = DOCS.filter(function (d) { return (d.section || 'examples') === section; });
-    if (section === 'sections' || section === 'notes') {
+    const rows = DOCS.filter(function (d) {
+      const sc = d.section || 'examples';
+      if (section === 'answers') return !!d.answers && (!subj || d.subject === subj);
+      return sc === section && (!subj || d.subject === subj);
+    });
+    if (section === 'answers') {
+      list.innerHTML = rows.length ? rows.map(answersRowHtml).join('')
+        : '<div class="doc-empty">الإجابات النموذجية لسه بتتجهز — أول ملف إجابات هينزل هنا أول ما يخلص.</div>';
+    } else if (!subj && (section === 'sections' || section === 'notes')) {
       const groups = {};
       rows.forEach(function (d) { (groups[d.subject] = groups[d.subject] || []).push(d); });
       const known = SECTION_SUBJECT_ORDER.filter(function (k) { return groups[k]; });
@@ -1438,9 +1533,9 @@ function openDocs(sec) {
     }
   }
   const t = document.getElementById('docsTitle');
-  if (t) t.textContent = section === 'summaries' ? 'ملخصات شاملة للمواد' : (section === 'sections' ? 'سكاشن وأسئلة المحاضرات' : (section === 'notes' ? 'ملاحظات مكتوبة بخط اليد' : 'أمثلة الكتاب المحلولة'));
+  if (t) t.textContent = (subj ? subj + ' — ' : '') + (SECTION_TITLES[section] || SECTION_TITLES.examples);
   const b = document.getElementById('docsBadge');
-  if (b) b.textContent = section === 'summaries' ? '📚 ملخصات المواد' : (section === 'sections' ? '🗂️ سكاشن وأسئلة المحاضرات' : (section === 'notes' ? '✍️ ملاحظات مكتوبة بخط اليد' : '📄 من كتب المنهج'));
+  if (b) b.textContent = SECTION_BADGES[section] || SECTION_BADGES.examples;
   document.getElementById('homeScreen').style.display = 'none';
   document.getElementById('bankScreen').style.display = 'none';
   document.getElementById('docScreen').style.display = 'none';
@@ -1473,37 +1568,15 @@ function buildHome() {
   const total = SUBJECT_ORDER.reduce(function (sum, id) { return sum + bankMeta(id).count; }, 0);
   document.getElementById('homeStatSubjects').textContent = SUBJECT_ORDER.length;
   document.getElementById('homeStatQuestions').textContent = total;
-  /* DOCS_FIRST: أقسام الملفات (الملخصات ثم الأمثلة) فوق بنوك الأسئلة */
-  const docsFirst = [];
-  if (DOCS.filter(function (d) { return d.section === 'summaries'; }).length) {
-    docsFirst.push('<div class="home-section-title">📚 ملخصات شاملة للمواد</div>');
-    docsFirst.push(docsCardHtml('summaries'));
-  }
-  if (DOCS.filter(function (d) { return (d.section || 'examples') === 'examples'; }).length) {
-    docsFirst.push('<div class="home-section-title">📄 أمثلة الكتاب المحلولة</div>');
-    docsFirst.push(docsCardHtml('examples'));
-  }
-  if (DOCS.filter(function (d) { return d.section === 'sections'; }).length) {
-    docsFirst.push('<div class="home-section-title">🗂️ سكاشن وأسئلة المحاضرات</div>');
-    docsFirst.push(docsCardHtml('sections'));
-  }
-  if (DOCS.filter(function (d) { return d.section === 'notes'; }).length) {
-    docsFirst.push('<div class="home-section-title">✍️ ملاحظات مكتوبة بخط اليد</div>');
-    docsFirst.push(docsCardHtml('notes'));
-  }
-  const examsHtml = '<div class="home-section-title">📝 امتحانات تفاعلية</div>' + SUBJECT_ORDER.map(function (id, i) {
-    const m = bankMeta(id);
-    const accent = HOME_ACCENTS[i % HOME_ACCENTS.length];
-    return '<div class="home-card" style="border-top-color:' + accent + '" onclick="openBank(\'' + id + '\')">'
-      + '<div class="home-card-head">'
-      + '<div class="home-card-icon" style="color:' + accent + ';background:' + accent + '14">' + (HOME_ICONS[id] || '📗') + '</div>'
-      + '<h2 class="home-card-title">' + m.name + '</h2>'
-      + '</div>'
-      + '<div class="home-card-meta"><span class="home-card-count">' + m.count + ' سؤال</span></div>'
-      + '<button class="home-card-btn" type="button" style="background:' + accent + '" onclick="event.stopPropagation();openBank(\'' + id + '\')">افتح البنك</button>'
-      + '</div>';
-  }).join('');
-  list.innerHTML = docsFirst.join('') + examsHtml;
+  /* كل مادة لوحدها: ملخصاتها وأمثلتها وسكاشنها وإجاباتها وملاحظاتها وامتحاناتها */
+  const head = '<div class="home-section-title">📘 المواد — كل مادة في بلوك لوحدها</div>'
+    + '<div class="home-note">اضغط على أي زر جوه المادة عشان تفتح ملفاتها أو امتحاناتها.</div>';
+  const blocks = SUBJECT_BLOCKS.map(subjectCardHtml).join('');
+  /* تصفح بالقسم كله (لو عايز كل السكاشن مع بعض) */
+  const bySection = '<div class="home-section-title">📂 أو تصفح بالقسم</div>'
+    + '<div class="home-note">كل الملفات مجمّعة حسب نوعها بدل المادة.</div>'
+    + docsCardHtml('summaries') + docsCardHtml('examples') + docsCardHtml('sections') + docsCardHtml('notes');
+  list.innerHTML = head + blocks + bySection;
 }
 
 async function openBank(id) {

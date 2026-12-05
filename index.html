@@ -1441,7 +1441,7 @@ function buildHome() {
     docsFirst.push('<div class="home-section-title">📄 أمثلة الكتاب المحلولة</div>');
     docsFirst.push(docsCardHtml('examples'));
   }
-  const examsHtml = '<div class="home-section-title">📝 امتحانات تفاعلية</div>' + '<div class="home-section-title">📝 امتحانات تفاعلية</div>' + SUBJECT_ORDER.map(function (id, i) {
+  const examsHtml = '<div class="home-section-title">📝 امتحانات تفاعلية</div>' + SUBJECT_ORDER.map(function (id, i) {
     const m = bankMeta(id);
     const accent = HOME_ACCENTS[i % HOME_ACCENTS.length];
     return '<div class="home-card" style="border-top-color:' + accent + '" onclick="openBank(\'' + id + '\')">'
@@ -1452,7 +1452,7 @@ function buildHome() {
       + '<div class="home-card-meta"><span class="home-card-count">' + m.count + ' سؤال</span></div>'
       + '<button class="home-card-btn" type="button" style="background:' + accent + '" onclick="event.stopPropagation();openBank(\'' + id + '\')">افتح البنك</button>'
       + '</div>';
-  }).join('');;
+  }).join('');
   list.innerHTML = docsFirst.join('') + examsHtml;
 }
 

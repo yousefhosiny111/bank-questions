@@ -1639,11 +1639,22 @@ function showBank() {
   document.getElementById('bankScreen').style.display = '';
 }
 
+/* لينك مباشر للقسم: #suhaib يفتح قسم الزميل على طول، #<id> يفتح ملف بعينه */
+function openFromHash() {
+  const h = (location.hash || '').replace(/^#/, '').split('?')[0];
+  if (!h) return false;
+  if (SECTION_TITLES[h]) { openDocs(h); return true; }
+  const d = DOCS.filter(function (x) { return x.id === h; })[0];
+  if (d) { openDoc(h); return true; }
+  return false;
+}
+
 load();
 buildHome();
 buildDocs();
 if (BANKS[state.subject]) { renderAll(); }
 showHome();
+if (!openFromHash()) showHome();
 
 </script>
 </body>

@@ -1508,6 +1508,22 @@ function docRowHtml(d) {
     + '</div>';
 }
 
+/* ترتيب مجموعات قسم الزميل: مادة مادة، وترتيب الملفات جوه كل مجموعة */
+const SUHAIB_SUBJECT_ORDER = [
+  'رياضيات الأعمال',
+  'أصول الاقتصاد الجزئي',
+  'مدخل القانون',
+  'السلوك التنظيمي',
+  'أصول الإدارة'
+];
+const SUHAIB_ID_ORDER = [
+  'suhaib-busmath-seq-limits', 'suhaib-busmath-laws', 'suhaib-busmath-analysis',
+  'suhaib-micro-summary', 'suhaib-micro-bank',
+  'suhaib-law-summary', 'suhaib-law-bank',
+  'suhaib-ob-summary', 'suhaib-ob-bank',
+  'suhaib-mgmt-bank', 'suhaib-mgmt-summary'
+];
+
 /* ترتيب المواد جوه قسم السكاشن: كل مادة لوحدها */
 const SECTION_SUBJECT_ORDER = [
   'أصول المحاسبة المالية (1)',
@@ -1535,7 +1551,21 @@ function openDocs(sec, subject) {
       list.innerHTML = rows.length ? rows.map(answersRowHtml).join('')
         : '<div class="doc-empty">الإجابات النموذجية لسه بتتجهز — أول ملف إجابات هينزل هنا أول ما يخلص.</div>';
     } else if (section === 'suhaib') {
-      list.innerHTML = rows.length ? rows.map(suhaibRowHtml).join('')
+      /* قسم الزميل: مجموعة لكل مادة، بترتيب ثابت، وبعنوان لكل مجموعة */
+      const groups = {};
+      rows.forEach(function (d) { (groups[d.subject] = groups[d.subject] || []).push(d); });
+      Object.keys(groups).forEach(function (k) {
+        groups[k].sort(function (a, b) {
+          const ia = SUHAIB_ID_ORDER.indexOf(a.id), ib = SUHAIB_ID_ORDER.indexOf(b.id);
+          return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+        });
+      });
+      const known = SUHAIB_SUBJECT_ORDER.filter(function (k) { return groups[k]; });
+      const extra = Object.keys(groups).filter(function (k) { return SUHAIB_SUBJECT_ORDER.indexOf(k) === -1; });
+      list.innerHTML = rows.length ? known.concat(extra).map(function (k) {
+        return '<div class="doc-group-title">' + k + ' <span>' + groups[k].length + ' ملف</span></div>'
+          + groups[k].map(suhaibRowHtml).join('');
+      }).join('')
         : '<div class="doc-empty">ملفات الزميل لسه بتتنزّل — أول ما توصل هتلاقيها هنا.</div>';
     } else if (!subj && (section === 'sections' || section === 'notes')) {
       const groups = {};
